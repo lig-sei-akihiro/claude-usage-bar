@@ -55,6 +55,21 @@ public enum ResetDisplay: String, Sendable, CaseIterable, Codable {
     case time
 }
 
+/// ポップオーバーのカードに並べる使用量ウィンドウ。
+public enum PopoverWindow: String, Sendable, CaseIterable, Codable {
+    case session
+    case weeklyAll
+    case weeklyFable
+
+    public var shortLabel: String {
+        switch self {
+        case .session: return "5h"
+        case .weeklyAll: return "Week"
+        case .weeklyFable: return "Fable"
+        }
+    }
+}
+
 /// バータイトルを決めるための設定項目。すぐ使える妥当なデフォルト値を持つ。
 public struct DisplaySettings: Sendable, Equatable, Codable {
     /// バーテキストのマスタートグル。false のときはアイコンのみ表示する。

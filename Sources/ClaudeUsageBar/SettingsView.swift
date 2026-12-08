@@ -97,6 +97,15 @@ struct SettingsView: View {
                 .disabled(!settings.showBarText)
             }
 
+            Section("Popover") {
+                if settings.usageSource == .teamclaude {
+                    PopoverWindowToggles(title: "Pool total", selection: $settings.popoverPoolWindows)
+                    PopoverWindowToggles(title: "Accounts", selection: $settings.popoverAccountWindows)
+                } else {
+                    PopoverWindowToggles(title: "Show", selection: $settings.popoverAccountWindows)
+                }
+            }
+
             Section("Colors") {
                 VStack(alignment: .leading, spacing: 8) {
                     ThresholdSlider(warning: $settings.warningThreshold,
@@ -187,5 +196,35 @@ struct SettingsView: View {
         case .weeklyFable: return "Week (Fable)"
         case .mostConstrained: return "Most constrained"
         }
+    }
+}
+
+/// ポップオーバーのカードに出すウィンドウのチェックボックス 1 行。最後の 1 つは外せない。
+private struct PopoverWindowToggles: View {
+    let title: String
+    @Binding var selection: Set<PopoverWindow>
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: 12) {
+                ForEach(PopoverWindow.allCases, id: \.self) { window in
+                    Toggle(window.shortLabel, isOn: binding(for: window))
+                        .toggleStyle(.checkbox)
+                        .disabled(selection == [window])
+                }
+            }
+        }
+    }
+
+    private func binding(for window: PopoverWindow) -> Binding<Bool> {
+        Binding(
+            get: { selection.contains(window) },
+            set: { isOn in
+                if isOn {
+                    selection.insert(window)
+                } else if selection.count > 1 {
+                    selection.remove(window)
+                }
+            })
     }
 }

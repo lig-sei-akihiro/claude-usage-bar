@@ -97,6 +97,18 @@ public struct AccountUsage: Sendable, Equatable, Codable, Identifiable {
     }
 
     public var hasError: Bool { error != nil }
+
+    /// ポップオーバーに並べるウィンドウ。順序は session、weekly-all、weekly-Fable で固定。
+    public func windows(showing visible: Set<PopoverWindow>) -> [RateWindow] {
+        PopoverWindow.allCases.compactMap { kind in
+            guard visible.contains(kind) else { return nil }
+            switch kind {
+            case .session: return session
+            case .weeklyAll: return weeklyAll
+            case .weeklyFable: return weeklyFable
+            }
+        }
+    }
 }
 
 /// 探索できた全アカウントを横断した完全なスナップショット。`UsageService` が生成する。
