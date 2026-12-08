@@ -6,6 +6,8 @@ import ClaudeUsageBarCore
 /// 1行（セッション/週次のバーとリセット時刻）を並べ、フッターに refresh / settings / quit を置く。
 struct PopoverView: View {
     @EnvironmentObject var model: AppModel
+    /// `model.settings` 越しに読むだけでは設定の変更で描き直されない。
+    @EnvironmentObject var settings: SettingsStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -14,7 +16,8 @@ struct PopoverView: View {
             }
 
             if let pool = model.snapshot.pool {
-                AccountCard(account: pool, settings: model.settings.displaySettings,
+                AccountCard(account: pool, settings: settings.displaySettings,
+                            visible: settings.popoverPoolWindows,
                             subtitle: "\(model.snapshot.accounts.count) accounts, caps applied")
                 Text("Accounts")
                     .font(.caption.bold())
@@ -27,7 +30,8 @@ struct PopoverView: View {
             } else {
                 // スクロールしない — ポップオーバーは内容に合わせてサイズが決まる。
                 ForEach(model.snapshot.accounts) { account in
-                    AccountCard(account: account, settings: model.settings.displaySettings)
+                    AccountCard(account: account, settings: settings.displaySettings,
+                                visible: settings.popoverAccountWindows)
                 }
             }
 
@@ -98,6 +102,7 @@ struct PopoverView: View {
 private struct AccountCard: View {
     let account: AccountUsage
     let settings: DisplaySettings
+    let visible: Set<PopoverWindow>
     /// フォルダ名の代わりに出す副題。プール合算のカードが使う。
     var subtitle: String? = nil
 
@@ -149,10 +154,7 @@ private struct AccountCard: View {
         .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
     }
 
-    /// 安定した順序で最大3つの window: session、weekly-all、weekly-Fable。
-    private var windows: [RateWindow] {
-        [account.session, account.weeklyAll, account.weeklyFable].compactMap { $0 }
-    }
+    private var windows: [RateWindow] { account.windows(showing: visible) }
 
     /// このアカウントの Clawd: メニューバーのグリフと同じ規則（`BarTitleFormatter.icon`）で
     /// 最も逼迫した window の色（緑/アンバー/赤）に塗り、ゲージはその window の使用量まで満たす。

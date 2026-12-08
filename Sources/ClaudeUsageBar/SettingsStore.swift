@@ -45,6 +45,8 @@ final class SettingsStore: ObservableObject {
         static let usageSource = "usageSource"
         static let warningThreshold = "warningThreshold"
         static let criticalThreshold = "criticalThreshold"
+        static let popoverPoolWindows = "popoverPoolWindows"
+        static let popoverAccountWindows = "popoverAccountWindows"
     }
 
     // MARK: バー表示
@@ -75,6 +77,17 @@ final class SettingsStore: ObservableObject {
     /// `ThresholdSlider` が保証する。これらの setter は永続化だけを行う。
     @Published var warningThreshold: Double { didSet { defaults.set(warningThreshold, forKey: Key.warningThreshold) } }
     @Published var criticalThreshold: Double { didSet { defaults.set(criticalThreshold, forKey: Key.criticalThreshold) } }
+
+    // MARK: ポップオーバー
+
+    /// プール合算のカードに出すウィンドウ。teamclaude のときだけ使う。
+    @Published var popoverPoolWindows: Set<PopoverWindow> {
+        didSet { Self.save(popoverPoolWindows, to: defaults, forKey: Key.popoverPoolWindows) }
+    }
+    /// アカウントごとのカードに出すウィンドウ。情報源を問わず共通。
+    @Published var popoverAccountWindows: Set<PopoverWindow> {
+        didSet { Self.save(popoverAccountWindows, to: defaults, forKey: Key.popoverAccountWindows) }
+    }
 
     // MARK: リフレッシュ
 
@@ -110,6 +123,19 @@ final class SettingsStore: ObservableObject {
         let warn = min(max(rawW, 1), 98)
         self.warningThreshold = warn
         self.criticalThreshold = min(max(rawC, warn + 1), 99)
+
+        self.popoverPoolWindows = Self.loadWindows(from: defaults, forKey: Key.popoverPoolWindows)
+        self.popoverAccountWindows = Self.loadWindows(from: defaults, forKey: Key.popoverAccountWindows)
+    }
+
+    /// 未設定と空は全表示に倒す。空を通すと中身の無いカードになる。
+    private static func loadWindows(from defaults: UserDefaults, forKey key: String) -> Set<PopoverWindow> {
+        let stored = Set((defaults.stringArray(forKey: key) ?? []).compactMap(PopoverWindow.init(rawValue:)))
+        return stored.isEmpty ? Set(PopoverWindow.allCases) : stored
+    }
+
+    private static func save(_ windows: Set<PopoverWindow>, to defaults: UserDefaults, forKey key: String) {
+        defaults.set(PopoverWindow.allCases.filter(windows.contains).map(\.rawValue), forKey: key)
     }
 
     /// 色のしきい値が初期値の 85 / 95 のままかどうか。

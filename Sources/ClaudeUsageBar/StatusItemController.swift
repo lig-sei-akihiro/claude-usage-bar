@@ -30,7 +30,9 @@ final class StatusItemController {
         // なり、それより背の高い SwiftUI コンテンツを黙ってクリップしてしまう。sizingOptions =
         // .preferredContentSize を指定すると hosting controller が SwiftUI の理想サイズを報告し、
         // ポップオーバーが内容に合わせて自動リサイズされる(クリップもスクロールも不要になる)。
-        let hosting = NSHostingController(rootView: PopoverView().environmentObject(model))
+        let hosting = NSHostingController(rootView: PopoverView()
+            .environmentObject(model)
+            .environmentObject(model.settings))
         hosting.sizingOptions = [.preferredContentSize]
         popover.contentViewController = hosting
 

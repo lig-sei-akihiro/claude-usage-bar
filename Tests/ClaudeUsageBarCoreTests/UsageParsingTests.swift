@@ -151,4 +151,22 @@ struct UsageParsingTests {
             generatedAt: Date(timeIntervalSince1970: 200))
         #expect(brandNew.retainingWindows(from: previous).accounts.first?.hasError == true)
     }
+
+    @Test func popoverWindowsFollowSelectionInFixedOrder() {
+        let account = AccountUsage(email: "a@example.com", folders: [], windows: [
+            RateWindow(kind: .weeklyScoped, label: "Week (Fable)", usedPercent: 30, scopeModel: "Fable"),
+            RateWindow(kind: .weeklyAll, label: "Week (all)", usedPercent: 20),
+            RateWindow(kind: .session, label: "Session (5h)", usedPercent: 10),
+        ])
+        #expect(account.windows(showing: Set(PopoverWindow.allCases)).map(\.usedPercent) == [10, 20, 30])
+        #expect(account.windows(showing: [.weeklyFable, .session]).map(\.usedPercent) == [10, 30])
+        #expect(account.windows(showing: [.weeklyAll]).map(\.usedPercent) == [20])
+    }
+
+    @Test func popoverWindowsSkipKindsTheAccountLacks() {
+        let account = AccountUsage(email: "a@example.com", folders: [], windows: [
+            RateWindow(kind: .session, label: "Session (5h)", usedPercent: 10),
+        ])
+        #expect(account.windows(showing: [.weeklyAll, .weeklyFable]).isEmpty)
+    }
 }
