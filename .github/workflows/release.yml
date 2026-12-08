@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       # Fine-grained PAT with contents:write on lig-sei-akihiro/homebrew-tap.
       # If unset, the tap-update step is skipped and a warning is emitted.
