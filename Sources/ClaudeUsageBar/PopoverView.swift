@@ -187,9 +187,8 @@ private struct WindowRow: View {
                     .foregroundStyle(color)
             }
             UsageBar(fraction: window.usedPercent / 100, color: color)
-            if !resetText.isEmpty {
-                Text(resetText)
-                    .font(.caption2)
+            if window.resetsAt != nil {
+                resetText
                     .foregroundStyle(.secondary)
             }
         }
@@ -202,11 +201,11 @@ private struct WindowRow: View {
         return "\(Int(value.rounded()))% \(word)"
     }
 
-    private var resetText: String {
-        guard window.resetsAt != nil else { return "" }
+    private var resetText: Text {
         let jst = DateFormatting.jstResetString(window.resetsAt)
         let countdown = DateFormatting.countdownString(to: window.resetsAt)
-        return countdown.isEmpty ? "resets \(jst)" : "resets \(jst) · \(countdown)"
+        let head = Text("resets ").font(.caption2) + Text(jst).font(.callout.bold())
+        return countdown.isEmpty ? head : head + Text(" · \(countdown)").font(.caption2)
     }
 }
 
